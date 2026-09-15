@@ -26,14 +26,14 @@ Faker.seed(42)
 # ---------------------------------------------------------------------------
 # 1. CONFIG -- loaded from .env (never commit .env to GitHub -- add it to .gitignore)
 # ---------------------------------------------------------------------------
-load_dotenv()  # reads the .env file sitting next to this script
+load_dotenv()  
 
 DB_CONFIG = {
     "host": os.getenv("DB_HOST", "localhost"),
     "port": os.getenv("DB_PORT", "5432"),
     "dbname": os.getenv("DB_NAME", "support_ticket_intelligence"),
     "user": os.getenv("DB_USER", "postgres"),
-    "password": os.getenv("DB_PASSWORD"),   # comes from .env -- never hardcoded
+    "password": os.getenv("DB_PASSWORD"),   
 }
 
 if not DB_CONFIG["password"]:
@@ -70,7 +70,7 @@ SENTIMENT_TO_SCORE = {
 
 TEAMS = ["billing", "technical", "general", "escalations"]
 CHANNELS = ["email", "chat", "phone", "social_media"]
-PLAN_TIERS = ["free", "premium", "enterprise"]  # must match the lowercase values in customers_plan_tier_check
+PLAN_TIERS = ["free", "premium", "enterprise"]  
 
 
 def get_connection():
