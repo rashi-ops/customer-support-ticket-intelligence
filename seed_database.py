@@ -9,11 +9,6 @@ What this does:
      (not pure random -> keeps synthetic data grounded in real patterns)
   4. Populates ticket_analysis (sentiment_score) and ticket_events
      (status-change history per ticket) for every generated ticket
-
-Run this on YOUR PC (not in Claude's sandbox) against your local Postgres.
-
-Install first:
-    pip install psycopg2-binary faker python-dotenv
 """
 
 import os
@@ -25,7 +20,7 @@ from faker import Faker
 from dotenv import load_dotenv
 
 fake = Faker()
-random.seed(42)          # reproducible runs -- remove this line if you want fresh randomness each time
+random.seed(42)  
 Faker.seed(42)
 
 # ---------------------------------------------------------------------------
@@ -47,15 +42,11 @@ if not DB_CONFIG["password"]:
         "with a line like: DB_PASSWORD=your_actual_password"
     )
 
-# Folder where your 5 .txt files + the CSV live (adjust to your actual path)
 DATA_FOLDER = Path(r"C:\Users\Rashi Verma\Desktop\ticket_support_intelligence")
 
 NUM_CUSTOMERS = 3000
 NUM_TICKETS = 6000
 
-# Real category -> (dominant sentiment, dominant priority) pulled directly
-# from Historical_ticket_data.csv. Used as the WEIGHTED default; each ticket
-# still has a small chance of deviating, to avoid unrealistically clean data.
 CATEGORY_PROFILE = {
     "Software Installation Failure":       {"sentiment": "Frustrated", "priority": "High"},
     "Network Connectivity Issue":          {"sentiment": "Confused",   "priority": "Medium"},
@@ -67,9 +58,6 @@ CATEGORY_PROFILE = {
 ALL_SENTIMENTS = ["Frustrated", "Confused", "Annoyed", "Anxious", "Urgent", "Neutral", "Satisfied"]
 ALL_PRIORITIES = ["low", "medium", "high", "urgent"]
 
-# Maps qualitative sentiment labels -> numeric sentiment_score (-1.0 = very negative, +1.0 = very positive)
-# This is the kind of mapping a real sentiment model would output; here we hand-craft it
-# since we're using pre-labeled sentiment text rather than running an actual NLP model yet.
 SENTIMENT_TO_SCORE = {
     "Frustrated": -0.7,
     "Annoyed":    -0.6,
@@ -100,9 +88,9 @@ def seed_knowledge_base(cur, category_name_to_id):
 
     for file_path in txt_files:
         content = file_path.read_text(encoding="utf-8")
-        title = file_path.stem.replace("_", " ")   # filename without extension, used as article title
+        title = file_path.stem.replace("_", " ")   
 
-        # Match filename to a known category (e.g. "Account_Synchronization_Bug.txt" -> "Account Synchronization Bug")
+
         matched_category_id = None
         for cat_name, cat_id in category_name_to_id.items():
             if cat_name.lower() in title.lower():
@@ -194,7 +182,6 @@ def pick_sentiment_and_priority(category_name):
 def seed_tickets(cur, customer_ids, agent_ids, category_name_to_id, num_tickets):
     category_names = list(category_name_to_id.keys())
     status_choices = ["open", "in_progress", "resolved", "closed"]
-    # weight resolved/closed higher, since a real backlog is mostly historical + some open
     status_weights = [0.15, 0.15, 0.35, 0.35]
 
     ticket_ids = []
@@ -224,8 +211,8 @@ def seed_tickets(cur, customer_ids, agent_ids, category_name_to_id, num_tickets)
                 random.choice(customer_ids),
                 random.choice(agent_ids),
                 category_id,
-                f"{category_name} - {fake.bs()}",         # short synthetic subject line
-                fake.paragraph(nb_sentences=3),             # synthetic description text
+                f"{category_name} - {fake.bs()}",        
+                fake.paragraph(nb_sentences=3),             
                 status,
                 priority,
                 created_at,
